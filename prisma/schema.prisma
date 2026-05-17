@@ -1,0 +1,212 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum AccountStatus {
+  SAFE
+  ATTENTION
+  DANGER
+}
+
+enum AccountType {
+  CHALLENGE
+  FUNDED
+  EVALUATION
+  PERSONAL
+}
+
+enum TradeDirection {
+  BUY
+  SELL
+}
+
+enum TradeResult {
+  WIN
+  LOSS
+  BREAKEVEN
+}
+
+model User {
+  id              String           @id @default(cuid())
+  name            String?
+  email           String           @unique
+  emailVerified   DateTime?
+  image           String?
+  passwordHash    String?
+  tradingAccounts TradingAccount[]
+  trades          Trade[]
+  tradingPlans    TradingPlan[]
+  strategies      Strategy[]
+  weeklyReports   WeeklyReport[]
+  accounts        Account[]
+  sessions        Session[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model TradingAccount {
+  id             String        @id @default(cuid())
+  userId         String
+  accountName    String
+  propFirmName   String
+  accountType    AccountType   @default(CHALLENGE)
+  initialCapital Decimal       @db.Decimal(14, 2)
+  currentCapital Decimal       @db.Decimal(14, 2)
+  profitTarget   Decimal       @db.Decimal(14, 2)
+  dailyLossLimit Decimal       @db.Decimal(14, 2)
+  maxLossLimit   Decimal       @db.Decimal(14, 2)
+  status         AccountStatus @default(SAFE)
+  phase          String?
+  region         String?
+  leverage       String?
+  trades         Trade[]
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([userId])
+}
+
+model Trade {
+  id               String          @id @default(cuid())
+  userId           String
+  tradingAccountId String
+  strategyId       String?
+  symbol           String
+  direction        TradeDirection
+  entryPrice       Decimal         @db.Decimal(18, 5)
+  stopLoss         Decimal         @db.Decimal(18, 5)
+  takeProfit       Decimal?        @db.Decimal(18, 5)
+  exitPrice        Decimal?        @db.Decimal(18, 5)
+  lotSize          Decimal         @db.Decimal(12, 2)
+  riskPercent      Decimal         @db.Decimal(6, 2)
+  plannedRR        Decimal?        @db.Decimal(8, 2)
+  realRR           Decimal?        @db.Decimal(8, 2)
+  pnl              Decimal         @db.Decimal(14, 2)
+  result           TradeResult
+  session          String
+  emotion          String?
+  note             String?
+  openedAt         DateTime
+  closedAt         DateTime?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  strategy         Strategy?       @relation(fields: [strategyId], references: [id], onDelete: SetNull)
+  tradingAccount   TradingAccount  @relation(fields: [tradingAccountId], references: [id], onDelete: Cascade)
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tradingAccountId])
+  @@index([strategyId])
+}
+
+model TradingPlan {
+  id                String          @id @default(cuid())
+  userId            String
+  name              String
+  maxRiskPerTrade   Decimal         @db.Decimal(6, 2)
+  maxDailyRisk      Decimal         @db.Decimal(6, 2)
+  maxWeeklyLoss     Decimal         @db.Decimal(6, 2)
+  stopAfterLosses   Int
+  allowedSessions   String[]
+  allowedSymbols    String[]
+  minimumRR         Decimal         @db.Decimal(8, 2)
+  isActive          Boolean         @default(true)
+  checklistItems    ChecklistItem[]
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([userId])
+}
+
+model ChecklistItem {
+  id            String      @id @default(cuid())
+  tradingPlanId String
+  label         String
+  isRequired    Boolean     @default(true)
+  sortOrder     Int         @default(0)
+  tradingPlan   TradingPlan @relation(fields: [tradingPlanId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([tradingPlanId])
+}
+
+model Strategy {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  color       String   @default("#8b3dff")
+  trades      Trade[]
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model WeeklyReport {
+  id                  String   @id @default(cuid())
+  userId              String
+  weekStart           DateTime
+  weekEnd             DateTime
+  pnl                 Decimal  @db.Decimal(14, 2)
+  winrate             Decimal  @db.Decimal(6, 2)
+  bestStrategy        String?
+  worstStrategy       String?
+  bestSession         String?
+  worstSession        String?
+  frequentMistakes    String[]
+  planRespectScore    Decimal? @db.Decimal(6, 2)
+  improvementPoints   String[]
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}

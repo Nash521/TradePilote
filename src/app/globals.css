@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at top left, rgba(139, 61, 255, 0.2), transparent 32rem),
+    linear-gradient(135deg, #070818 0%, #090a1b 45%, #0f0b24 100%);
+  color: #f7f3ff;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.tradepilot-card {
+  @apply border border-white/10 bg-panel/70 shadow-glow backdrop-blur-xl;
+}
+
+.muted-label {
+  @apply text-xs font-medium uppercase tracking-normal text-violet-100/60;
+}
