@@ -368,5 +368,12 @@ export const tradingPlan = {
 export const economicCalendar = [
   { time: "14:30", currency: "USD", event: "CPI m/m", impact: 3, eta: "2h 15m" },
   { time: "14:30", currency: "USD", event: "Core CPI m/m", impact: 3, eta: "2h 15m" },
-  { time: "16:00", currency: "USD", event: "FOMC Meeting Minutes", impact: 3, eta: "3h 45m" }
+  { time: "16:00", currency: "USD", event: "FOMC Meeting Minutes", impact: 3, eta: "3h 45m" },
+  { time: "10:00", currency: "EUR", event: "German ZEW Sentiment", impact: 2, eta: "4h 20m" },
+  { time: "11:00", currency: "EUR", event: "GDP q/q", impact: 2, eta: "5h 20m" },
+  { time: "13:00", currency: "GBP", event: "BoE Gov Bailey Speaks", impact: 3, eta: "7h 20m" },
+  { time: "23:50", currency: "JPY", event: "Trade Balance", impact: 1, eta: "17h 10m" },
+  { time: "08:00", currency: "GBP", event: "Claimant Count Change", impact: 2, eta: "18h 30m" },
+  { time: "09:30", currency: "EUR", event: "Manufacturing PMI", impact: 2, eta: "20h 00m" },
+  { time: "18:00", currency: "USD", event: "Fed Chair Powell Speaks", impact: 3, eta: "1d 4h" }
 ];
